@@ -9,19 +9,32 @@ export default function WeatherView({ address, onDelete }) {
    const [getWeather,setGetWeather]=useState("")
 
 
-   useEffect(()=>{
-    async function  Weather() {
-        try{
-            const localaddress=await addressAPI(address.text)
-            const localweather=await weatherAPI([localaddress[0].geometry.coordinates[1],localaddress[0].geometry.coordinates[0]])
-            setGetAddress(localaddress)
-            setGetWeather(localweather)
-        }catch(err){
-            alert(err)
-        }
+   useEffect(() => {
+  async function Weather() {
+    try {
+        console.log("address: " + address.text)
+        const localaddress = await addressAPI(address.text)
+        console.log("localaddress: " + localaddress)
+      if (!Array.isArray(localaddress) || localaddress.length === 0) {
+        throw new Error(`住所が見つかりませんでした: ${address.text}`)
+      }
+
+      const coords = localaddress[0]?.geometry?.coordinates
+      if (!Array.isArray(coords) || coords.length < 2) {
+        throw new Error('座標データが取得できませんでした')
+      }
+
+      // coords は [経度(0), 緯度(1)] -> weatherAPI には [緯度, 経度] の配列で渡す
+      const localweather = await weatherAPI([coords[1], coords[0]])
+      setGetAddress(localaddress)
+      setGetWeather(localweather)
+      console.log(localaddress) 
+    } catch (err) {
+      alert(err)
     }
-    Weather()
-   },[address])
+  }
+  Weather()
+}, [address])
   return (
     <li>
         <p>{address.text}の天気</p>
@@ -31,7 +44,7 @@ export default function WeatherView({ address, onDelete }) {
                 {getWeather?.daily?.time?.map((day,n)=>{
                     
                     return(
-                        <div key={day.id} className={styles.info}>
+                        <div key={day} className={styles.info}>
                             <div>
                                 <p>日付:{getWeather.daily.time[n]}</p>
                                 <p>天気:{getWeather.daily.weather_code[n]===0 ? "快晴" 
