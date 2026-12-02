@@ -8,7 +8,7 @@ import WeatherAdd from "@/components/WeatherAdd"
 import WeatherList from "@/components/WeatherList"
 
 
-export default function TodoApp() {
+export default function WeatherApp() {
   const [addresses, setAddresses] = useState(loadAddresses)
 
   useEffect(() => {
@@ -27,6 +27,7 @@ export default function TodoApp() {
 
   return (
     <div>
+      <h1>天気予報</h1>
       <WeatherAdd onAdd={handleAdd}/>
       <WeatherList  addresses={addresses} onDelete={handleDelete}/>
     </div>

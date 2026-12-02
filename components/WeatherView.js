@@ -7,20 +7,25 @@ export default function WeatherView({ address, onDelete }) {
 
    const [getAddress,setGetAddress]=useState("")
    const [getWeather,setGetWeather]=useState("")
+   const [error, setError] = useState('')
 
 
    useEffect(() => {
   async function Weather() {
     try {
+        setError('')
+        
         console.log("address: " + address.text)
         const localaddress = await addressAPI(address.text)
         console.log("localaddress: " + localaddress)
       if (!Array.isArray(localaddress) || localaddress.length === 0) {
+        setError(`住所が見つかりませんでした: ${address.text}`)
         throw new Error(`住所が見つかりませんでした: ${address.text}`)
       }
 
       const coords = localaddress[0]?.geometry?.coordinates
       if (!Array.isArray(coords) || coords.length < 2) {
+        setError(`座標データが取得できませんでした: ${address.text}`)
         throw new Error('座標データが取得できませんでした')
       }
 
@@ -30,6 +35,8 @@ export default function WeatherView({ address, onDelete }) {
       setGetWeather(localweather)
       console.log(localaddress) 
     } catch (err) {
+      setGetWeather("")
+      setError(err.message)
       alert(err)
     }
   }
@@ -40,7 +47,12 @@ export default function WeatherView({ address, onDelete }) {
         <p>{address.text}の天気</p>
 
         <div>
-            <span className={styles.local}>
+            {error ? (
+                <p role="alert" style={{ color: 'red' }}>
+                    {error}
+                </p>
+            ):(
+              <span className={styles.local}>
                 {getWeather?.daily?.time?.map((day,n)=>{
                     
                     return(
@@ -67,6 +79,8 @@ export default function WeatherView({ address, onDelete }) {
                 })}
                 
             </span>
+            )}
+            
         </div>
         <button onClick={() => onDelete(address.id)} aria-label={`${address.text}を削除`}>
         削除

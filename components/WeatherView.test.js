@@ -8,7 +8,7 @@ jest.mock('@/lib/api', () => ({
   weatherAPI: jest.fn(),
 }))
 
-const mockAddress = { id: 'addr-1', text: '札幌' }
+const mockAddress = { id: 'a', text: '札幌' }
 
 const mockAddressResponse = [
   {
@@ -57,6 +57,16 @@ test('住所から座標と天気を取得し、日付・天気・最高/最低�
   expect(screen.getByText('最低気温:-2')).toBeInTheDocument()
 })
 
+test('住所が見つからない場合は座標データが取得できませんでした', async () => {
+  addressAPI.mockResolvedValue([{ id: 'a', text: 'hfasdilhna hakjfe' }]) // 存在しない住所を返す
+
+  render(<WeatherView address={{ id: 'a', text: 'hfasdilhna hakjfe' }} onDelete={jest.fn()} />)
+
+  await waitFor(() => {
+    expect(screen.getByText('座標データが取得できませんでした')).toBeInTheDocument()
+  })
+})
+
 test('削除ボタンをクリックすると onDelete が address.id で呼ばれる', async () => {
   addressAPI.mockResolvedValue(mockAddressResponse)
   weatherAPI.mockResolvedValue(mockWeatherResponse)
@@ -71,7 +81,7 @@ test('削除ボタンをクリックすると onDelete が address.id で呼ば�
 
   await user.click(screen.getByRole('button', { name: '札幌を削除' }))
   expect(handleDelete).toHaveBeenCalledTimes(1)
-  expect(handleDelete).toHaveBeenCalledWith('addr-1')
+  expect(handleDelete).toHaveBeenCalledWith('a')
 })
 
 test('API がエラーを投げたら alert が呼ばれる', async () => {
