@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-
-export default function WeatherAdd({ onAdd }) {
+import { addAddress } from '@/lib/address'
+export default function WeatherAdd({ user }) {
   const [text, setText] = useState('')
   const [error, setError] = useState('')
 
@@ -13,7 +13,7 @@ export default function WeatherAdd({ onAdd }) {
       setError('住所を入力してください')
       return
     }
-    onAdd(trimmed)
+    addAddress(trimmed,user?.id)
     setText('')
   }
 

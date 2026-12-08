@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import {addressAPI,weatherAPI} from "@/lib/api"
+import { deleteAddress } from '@/lib/address'
 import styles from "./WeatherView.module.css"
-export default function WeatherView({ address, onDelete }) {
+export default function WeatherView({ address,user }) {
 
    const [getAddress,setGetAddress]=useState("")
    const [getWeather,setGetWeather]=useState("")
@@ -41,7 +42,7 @@ export default function WeatherView({ address, onDelete }) {
     }
   }
   Weather()
-}, [address])
+}, [address?.id, address?.text])
   return (
     <li>
         <p>{address.text}の天気</p>
@@ -66,9 +67,10 @@ export default function WeatherView({ address, onDelete }) {
                                     : getWeather.daily.weather_code[n]===45 ||getWeather.daily.weather_code[n]===48 ?"霧"
                                     : getWeather.daily.weather_code[n]>=51 && getWeather.daily.weather_code[n]<=57 ?"霧雨"
                                     : (getWeather.daily.weather_code[n]>=61 && getWeather.daily.weather_code[n]<=67)|| (getWeather.daily.weather_code[n]>=80 && getWeather.daily.weather_code[n]<=82)?"雨"
+                                    : getWeather.daily.weather_code[n]>=95 && getWeather.daily.weather_code[n]<=99 ?"雷雨"
                                     : (getWeather.daily.weather_code[n]>=71 && getWeather.daily.weather_code[n]<=77)|| (getWeather.daily.weather_code[n]>=85 || getWeather.daily.weather_code[n]<=86)?"雪"
                                     : (getWeather.daily.weather_code[n]>=61 && getWeather.daily.weather_code[n]<=67)|| (getWeather.daily.weather_code[n]>=80 && getWeather.daily.weather_code[n]<=82)?"雨"
-                                    : getWeather.daily.weather_code[n]>=95 && getWeather.daily.weather_code[n]<=99 ?"雷雨"
+
                                     :"不明"}</p>
 
                                 <p>最高気温:{getWeather.daily.temperature_2m_max[n]}</p> 
@@ -82,7 +84,7 @@ export default function WeatherView({ address, onDelete }) {
             )}
             
         </div>
-        <button onClick={() => onDelete(address.id)} aria-label={`${address.text}を削除`}>
+        <button onClick={() => deleteAddress(address.id)} aria-label={`${address.text}を削除`}>
         削除
       </button>
     </li>

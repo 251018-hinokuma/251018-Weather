@@ -11,7 +11,11 @@
     "test:coverage": "jest --coverage"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "better-auth": "^1.7.30",
     "next": "16.4.6",
+    "next-auth": "^4.24.15",
+    "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "smee-client": "^5.0.0"
