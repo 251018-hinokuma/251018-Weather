@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 import { addAddress } from '@/lib/address'
-export default function WeatherAdd({ user }) {
+export default function WeatherAdd({ user,reloadPage }) {
   const [text, setText] = useState('')
   const [error, setError] = useState('')
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const trimmed = text.trim()
     if (trimmed === '') {
@@ -14,6 +14,7 @@ export default function WeatherAdd({ user }) {
       return
     }
     addAddress(trimmed,user?.id)
+    await reloadPage()
     setText('')
   }
 

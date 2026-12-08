@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import {addressAPI,weatherAPI} from "@/lib/api"
 import { deleteAddress } from '@/lib/address'
 import styles from "./WeatherView.module.css"
-export default function WeatherView({ address,user }) {
+export default function WeatherView({ address,user,reloadPage }) {
 
    const [getAddress,setGetAddress]=useState("")
    const [getWeather,setGetWeather]=useState("")
@@ -43,6 +43,15 @@ export default function WeatherView({ address,user }) {
   }
   Weather()
 }, [address?.id, address?.text])
+
+const handleDelete = async (id) => {
+  const result = await deleteAddress(id)
+  if (result?.error) {
+    console.error('削除エラー:', result.error)
+    return
+  }
+  await reloadPage?.()
+}
   return (
     <li>
         <p>{address.text}の天気</p>
@@ -84,7 +93,7 @@ export default function WeatherView({ address,user }) {
             )}
             
         </div>
-        <button onClick={() => deleteAddress(address.id)} aria-label={`${address.text}を削除`}>
+        <button onClick={() => handleDelete(address.id)} aria-label={`${address.text}を削除`}>
         削除
       </button>
     </li>
