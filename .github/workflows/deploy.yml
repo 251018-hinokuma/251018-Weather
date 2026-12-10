@@ -41,6 +41,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEXT_PUBLIC_ADDRESS_API_URL: ${{ secrets.NEXT_PUBLIC_ADDRESS_API_URL }}
           NEXT_PUBLIC_WEATHER_API_URL: ${{ secrets.NEXT_PUBLIC_WEATHER_API_URL }}
+          DATABASE_URL: ${{secrets.DATABASE_URL}}
 
       - name: test
         run: npm run test
@@ -49,6 +50,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEXT_PUBLIC_ADDRESS_API_URL: ${{ secrets.NEXT_PUBLIC_ADDRESS_API_URL }}
           NEXT_PUBLIC_WEATHER_API_URL: ${{ secrets.NEXT_PUBLIC_WEATHER_API_URL }}
+          DATABASE_URL: ${{secrets.DATABASE_URL}}
 
       - name: build
         run: npm run build
@@ -57,6 +59,7 @@ jobs:
           NEXT_PUBLIC_ADDRESS_API_URL: ${{ secrets.NEXT_PUBLIC_ADDRESS_API_URL }}
           NEXT_PUBLIC_WEATHER_API_URL: ${{ secrets.NEXT_PUBLIC_WEATHER_API_URL }}
           GITHUB_PAGES: 'true'
+          DATABASE_URL: ${{secrets.DATABASE_URL}}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4

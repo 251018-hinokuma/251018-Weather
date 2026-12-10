@@ -1,51 +1,76 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import WeatherAdd from './WeatherAdd'
+import { addAddress } from '@/lib/address'
 
-const onAdd = jest.fn()
-test('住所を追加する', async () => {
-    const addresses = [
-        { id: 'a', text: '札幌' },
-        { id: 'b', text: '石狩' },
-    ]
+jest.mock('@/lib/address', () => ({
+  addAddress: jest.fn(async () => ({ id: 'new-id', address: '函館' })),
+}))
 
-    render(<WeatherAdd addresses={addresses} onAdd={onAdd}/>)
+describe('WeatherAdd', () => {
+  const reloadPage = jest.fn()
+  const userObj = { id: 'e64b4a71-9879-4a35-ba4e-c5b105f67572' }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  test('住所を追加すると addAddress と reloadPage が呼ばれる', async () => {
+    const user = userEvent.setup()
+    render(<WeatherAdd user={userObj} reloadPage={reloadPage} />)
 
     const input = screen.getByPlaceholderText('住所を入力')
     const button = screen.getByRole('button', { name: '追加' })
 
-    await userEvent.type(input, '函館')
-    await userEvent.click(button)
+    await user.type(input, '函館')
+    await user.click(button)
 
-    expect(onAdd).toHaveBeenCalledWith('函館')
-})
-test ('空の住所を追加しようとするとエラーが表示される', async () => {
-    render(<WeatherAdd addresses={[]} onAdd={onAdd} />)
+    await waitFor(() => {
+      expect(addAddress).toHaveBeenCalledWith('函館', userObj.id)
+      expect(reloadPage).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  test('空の住所を追加しようとするとエラーが表示される', async () => {
+    const user = userEvent.setup()
+    render(<WeatherAdd user={userObj} reloadPage={reloadPage} />)
+
     const button = screen.getByRole('button', { name: '追加' })
-    await userEvent.click(button)
+    await user.click(button)
 
-    const errorMessage = screen.getByText('住所を入力してください')
-    expect(errorMessage).toBeInTheDocument()
-})
+    expect(screen.getByText('住所を入力してください')).toBeInTheDocument()
+    expect(addAddress).not.toHaveBeenCalled()
+  })
 
-test('住所を追加した後、入力欄が空になる', async () => {
-    render(<WeatherAdd addresses={[]} onAdd={onAdd} />)
+  test('住所を追加した後、入力欄が空になる', async () => {
+    const user = userEvent.setup()
+    render(<WeatherAdd user={userObj} reloadPage={reloadPage} />)
+
     const input = screen.getByPlaceholderText('住所を入力')
     const button = screen.getByRole('button', { name: '追加' })
 
-    await userEvent.type(input, '函館')
-    await userEvent.click(button)
+    await user.type(input, '函館')
+    await user.click(button)
 
-    expect(input.value).toBe('')
-})
-test('住所を追加した後、エラーメッセージが消える', async () => {
-    render(<WeatherAdd addresses={[]} onAdd={onAdd} />)
-    const input = screen.getByPlaceholderText('住所を入力')
+    await waitFor(() => {
+      expect(input.value).toBe('')
+    })
+  })
+
+  test('住所を追加した後、エラーメッセージが消える', async () => {
+    const user = userEvent.setup()
+    render(<WeatherAdd user={userObj} reloadPage={reloadPage} />)
+
     const button = screen.getByRole('button', { name: '追加' })
+    await user.click(button)
+    expect(screen.getByText('住所を入力してください')).toBeInTheDocument()
 
-    await userEvent.type(input, '函館')
-    await userEvent.click(button)
+    const input = screen.getByPlaceholderText('住所を入力')
+    await user.type(input, '函館')
+    await user.click(button)
 
-    expect(screen.queryByText('住所を入力してください')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByText('住所を入力してください')).not.toBeInTheDocument()
+    })
+  })
 })
-

@@ -2,10 +2,15 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import WeatherView from './WeatherView'
 import { addressAPI, weatherAPI } from '@/lib/api'
+import { deleteAddress } from '@/lib/address'
 
 jest.mock('@/lib/api', () => ({
   addressAPI: jest.fn(),
   weatherAPI: jest.fn(),
+}))
+
+jest.mock('@/lib/address', () => ({
+  deleteAddress: jest.fn(async () => ({ message: 'Address deleted' })),
 }))
 
 const mockAddress = { id: 'a', text: '札幌' }
@@ -36,7 +41,7 @@ test('住所から座標と天気を取得し、日付・天気・最高/最低�
   addressAPI.mockResolvedValue(mockAddressResponse)
   weatherAPI.mockResolvedValue(mockWeatherResponse)
 
-  render(<WeatherView address={mockAddress} onDelete={jest.fn()} />)
+  render(<WeatherView address={mockAddress} reloadPage={jest.fn()} />)
 
   expect(screen.getByText('札幌の天気')).toBeInTheDocument()
 
@@ -57,37 +62,45 @@ test('住所から座標と天気を取得し、日付・天気・最高/最低�
   expect(screen.getByText('最低気温:-2')).toBeInTheDocument()
 })
 
-test('住所が見つからない場合は座標データが取得できませんでした', async () => {
-  addressAPI.mockResolvedValue([{ id: 'a', text: 'hfasdilhna hakjfe' }]) // 存在しない住所を返す
+test('住所が見つからない場合は座標データが取得できませんでしたと表示される', async () => {
+  addressAPI.mockResolvedValue([{ id: 'a', text: 'hfasdilhna hakjfe' }])
 
-  render(<WeatherView address={{ id: 'a', text: 'hfasdilhna hakjfe' }} onDelete={jest.fn()} />)
+  render(
+    <WeatherView
+      address={{ id: 'a', text: 'hfasdilhna hakjfe' }}
+      reloadPage={jest.fn()}
+    />
+  )
 
   await waitFor(() => {
     expect(screen.getByText('座標データが取得できませんでした')).toBeInTheDocument()
   })
 })
 
-test('削除ボタンをクリックすると onDelete が address.id で呼ばれる', async () => {
+test('削除ボタンをクリックすると deleteAddress と reloadPage が呼ばれる', async () => {
   addressAPI.mockResolvedValue(mockAddressResponse)
   weatherAPI.mockResolvedValue(mockWeatherResponse)
-  const handleDelete = jest.fn()
+  const handleReload = jest.fn()
   const user = userEvent.setup()
 
-  render(<WeatherView address={mockAddress} onDelete={handleDelete} />)
+  render(<WeatherView address={mockAddress} reloadPage={handleReload} />)
 
   await waitFor(() => {
     expect(screen.getByText('日付:2026-12-01')).toBeInTheDocument()
   })
 
   await user.click(screen.getByRole('button', { name: '札幌を削除' }))
-  expect(handleDelete).toHaveBeenCalledTimes(1)
-  expect(handleDelete).toHaveBeenCalledWith('a')
+
+  await waitFor(() => {
+    expect(deleteAddress).toHaveBeenCalledWith('a')
+    expect(handleReload).toHaveBeenCalledTimes(1)
+  })
 })
 
 test('API がエラーを投げたら alert が呼ばれる', async () => {
   addressAPI.mockRejectedValue(new Error('取得失敗'))
 
-  render(<WeatherView address={mockAddress} onDelete={jest.fn()} />)
+  render(<WeatherView address={mockAddress} reloadPage={jest.fn()} />)
 
   await waitFor(() => {
     expect(window.alert).toHaveBeenCalled()

@@ -6,14 +6,15 @@ const pool = new Pool({
 });
 
 export async function GET(req) {
-  const userId = req.nextUrl.searchParams.get("userId");
+  const searchParams = req.nextUrl?.searchParams ?? new URL(req.url).searchParams;
+  const userId = searchParams.get("userId");
   const { rows } = await pool.query(
-      `SELECT id, user_id, address, created_at
-       FROM public.addresses
-       WHERE user_id = $1
-       ORDER BY created_at DESC`,
-      [userId]
-    );
+    `SELECT id, user_id, address, created_at
+     FROM public.addresses
+     WHERE user_id = $1
+     ORDER BY created_at DESC`,
+    [userId]
+  );
   return NextResponse.json(rows);
 }
 
