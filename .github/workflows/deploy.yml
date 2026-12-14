@@ -15,9 +15,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  lint:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,10 +30,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # GitHub PagesではWebhook APIを公開しない
-      - name: Remove Vercel-only API
-        run: rm -rf app/api/webhook
-
       - name: lint
         run: npm run lint
         env:
@@ -42,6 +37,21 @@ jobs:
           NEXT_PUBLIC_ADDRESS_API_URL: ${{ secrets.NEXT_PUBLIC_ADDRESS_API_URL }}
           NEXT_PUBLIC_WEATHER_API_URL: ${{ secrets.NEXT_PUBLIC_WEATHER_API_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: test
         run: npm run test
@@ -51,6 +61,26 @@ jobs:
           NEXT_PUBLIC_ADDRESS_API_URL: ${{ secrets.NEXT_PUBLIC_ADDRESS_API_URL }}
           NEXT_PUBLIC_WEATHER_API_URL: ${{ secrets.NEXT_PUBLIC_WEATHER_API_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # GitHub Pages の静的エクスポート（output: 'export'）では API Route を含めない
+      - name: Remove API routes for GitHub Pages
+        run: rm -rf app/api
 
       - name: build
         run: npm run build
