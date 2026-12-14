@@ -1,21 +1,4 @@
 /** @jest-environment node */
-if (typeof global.Request === 'undefined') {
-  global.Request = class Request {
-    constructor(url, init = {}) {
-      this.url = url
-      this.method = init.method || 'GET'
-      this.headers = new Map(Object.entries(init.headers || {}))
-      this.body = init.body
-    }
-    async json() {
-      return JSON.parse(this.body || '{}')
-    }
-    async text() {
-      return this.body || ''
-    }
-  }
-}
-
 jest.mock('pg', () => {
   const query = jest.fn()
   return {
@@ -24,8 +7,9 @@ jest.mock('pg', () => {
   }
 })
 
-const pg = require('pg')
-const { DELETE } = require('./route')
+import pg from 'pg'
+import { DELETE } from './route'
+
 const mockQuery = pg.__mockQuery
 
 describe('DELETE /api/addresses/[id]', () => {
@@ -38,25 +22,29 @@ describe('DELETE /api/addresses/[id]', () => {
     console.error.mockRestore()
   })
 
-  test('指定したidを削除し、200と削除されたidを返す', async () => {
+  test('指定した id の住所を削除し、200 と削除された id を返す', async () => {
     mockQuery.mockResolvedValueOnce({
       rowCount: 1,
-      rows: [{ id: 'a' }],
+      rows: [{ id: 'addr-1' }],
     })
 
-    const req = new Request('http://localhost/api/addresses/a', {
+    const req = new Request('http://localhost/api/addresses/addr-1', {
       method: 'DELETE',
     })
-    const context = { params: Promise.resolve({ id: 'a' }) }
+    const context = { params: Promise.resolve({ id: 'addr-1' }) }
 
     const res = await DELETE(req, context)
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body).toEqual({ message: 'Address deleted', id: 'a' })
+    expect(body).toEqual({ message: 'Address deleted', id: 'addr-1' })
+    expect(mockQuery).toHaveBeenCalledWith(
+      expect.stringContaining('DELETE FROM public.addresses'),
+      ['addr-1']
+    )
   })
 
-  test('id がない場合は 400 を返す', async () => {
+  test('id が空の場合は 400 を返す', async () => {
     const req = new Request('http://localhost/api/addresses/', {
       method: 'DELETE',
     })
@@ -67,6 +55,7 @@ describe('DELETE /api/addresses/[id]', () => {
 
     expect(res.status).toBe(400)
     expect(body).toEqual({ error: 'id は必須です' })
+    expect(mockQuery).not.toHaveBeenCalled()
   })
 
   test('対象が存在しない場合は 404 を返す', async () => {
@@ -75,10 +64,10 @@ describe('DELETE /api/addresses/[id]', () => {
       rows: [],
     })
 
-    const req = new Request('http://localhost/api/addresses/unknown', {
+    const req = new Request('http://localhost/api/addresses/not-found', {
       method: 'DELETE',
     })
-    const context = { params: Promise.resolve({ id: 'unknown' }) }
+    const context = { params: Promise.resolve({ id: 'not-found' }) }
 
     const res = await DELETE(req, context)
     const body = await res.json()
@@ -87,13 +76,13 @@ describe('DELETE /api/addresses/[id]', () => {
     expect(body).toEqual({ error: '対象の住所が見つかりません' })
   })
 
-  test('DBエラー時は 500 を返す', async () => {
+  test('DB エラー時は 500 を返す', async () => {
     mockQuery.mockRejectedValueOnce(new Error('DB error'))
 
-    const req = new Request('http://localhost/api/addresses/a', {
+    const req = new Request('http://localhost/api/addresses/addr-1', {
       method: 'DELETE',
     })
-    const context = { params: Promise.resolve({ id: 'a' }) }
+    const context = { params: Promise.resolve({ id: 'addr-1' }) }
 
     const res = await DELETE(req, context)
     const body = await res.json()
