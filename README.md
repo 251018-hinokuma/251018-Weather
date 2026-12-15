@@ -1,6 +1,7 @@
+使った技術
+versel  アプリの実行
+neon データベース
+pg sql接続
 
-地名を検索　国土地理院
-天気を取得　open-meteo
-
-ストレージ　verselのneno storage.jsとaddressesのroute.jsで接続
-
+設計の工夫
+なるべく機能を分けたり、似た機能は同じファイルに入れたりして、一つごとのファイルのコードの量を減らした。
